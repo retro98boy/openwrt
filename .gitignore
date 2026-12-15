@@ -11,7 +11,8 @@
 /staging_dir
 /tmp
 /logs
-/ci-output
+/output
+/custom-build/**/__pycache__/
 /feeds
 /feeds.conf
 /files

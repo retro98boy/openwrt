@@ -1,0 +1,60 @@
+[mediatek.filogic]
+devices = ["cmcc_rax3000m"]
+groups = ["base", "drivers", "audio", "remote-access"]
+enable = ["kmod-mtd-rw"]
+
+[mediatek.filogic.release]
+images = [
+    "openwrt-mediatek-filogic-cmcc_rax3000m-initramfs-recovery.itb",
+    "openwrt-mediatek-filogic-cmcc_rax3000m-nand-ddr3-bl31-uboot.fip",
+    "openwrt-mediatek-filogic-cmcc_rax3000m-nand-ddr3-preloader.bin",
+    "openwrt-mediatek-filogic-cmcc_rax3000m-nand-ddr4-bl31-uboot.fip",
+    "openwrt-mediatek-filogic-cmcc_rax3000m-nand-ddr4-preloader.bin",
+    "openwrt-mediatek-filogic-cmcc_rax3000m-squashfs-sysupgrade.itb",
+]
+
+[airoha.an7581]
+devices = ["nokia_xg-040g-md-ubi"]
+groups = ["base", "drivers", "audio", "remote-access"]
+enable = ["kmod-mtd-rw"]
+
+[airoha.an7581.release]
+images = [
+    "openwrt-airoha-an7581-nokia_xg-040g-md-ubi-bl31-uboot.fip",
+    "openwrt-airoha-an7581-nokia_xg-040g-md-ubi-initramfs-recovery.itb",
+    "openwrt-airoha-an7581-nokia_xg-040g-md-ubi-preloader.bin",
+    "openwrt-airoha-an7581-nokia_xg-040g-md-ubi-squashfs-sysupgrade.itb",
+]
+
+[x86.64]
+devices = ["generic"]
+groups = ["base", "drivers", "audio", "remote-access", "peripherals", "admin-tools"]
+keep_official_profiles = true
+enable = ["qemu-ga"]
+
+[x86.64.config]
+TARGET_KERNEL_PARTSIZE = 32
+TARGET_ROOTFS_PARTSIZE = 512
+
+[x86.64.release]
+images = [
+    "openwrt-x86-64-generic-squashfs-combined-efi.img.gz",
+]
+
+[rockchip.armv8]
+devices = ["smart_am40", "norco_emb-3531"]
+groups = ["base", "drivers", "audio", "remote-access", "peripherals", "admin-tools", "lxc"]
+
+[rockchip.armv8.config]
+TARGET_KERNEL_PARTSIZE = 32
+TARGET_ROOTFS_PARTSIZE = 4096
+
+[rockchip.armv8.release]
+images = [
+    "openwrt-rockchip-armv8-norco_emb-3531-squashfs-sysupgrade.img.gz",
+    "openwrt-rockchip-armv8-smart_am40-squashfs-sysupgrade.img.gz",
+]
+files = [
+    "staging_dir/target-*/image/am40-rk3399-u-boot-rockchip.bin",
+    "staging_dir/target-*/image/emb-3531-rk3399-u-boot-rockchip.bin",
+]

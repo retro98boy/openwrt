@@ -14,41 +14,53 @@
 
 # 快速编译
 
-## 准备
+在装有 Git、Make 和 Docker 的 Linux 主机上，从源码根目录执行以下命令。
 
-一台装有`docker` `docker-buildx` `git` `wget` `sed` `make`的任意Linux发行版主机，并准备好源码
-
-首次编译需要构建Docker镜像：
-
-```
-docker buildx build -t retro98boy/openwrt-dev:latest custom-build
+```sh
+make -f custom-build/docker-run.mk image
+make -f custom-build/docker-run.mk list
+make -f custom-build/docker-run.mk build TARGET=rockchip/armv8
 ```
 
-## 更新并安装feeds
+`build` 更新并安装 feeds，从官方 snapshot 重新生成 `.config`，运行 `make defconfig` 并校验选项，然后下载、编译和收集产物。可用 `JOBS=8` 指定并行数。其他目标为 `mediatek/filogic`、`airoha/an7581` 和 `x86/64`。
 
-```
-make -f custom-build/docker-run.mk './scripts/feeds update -a'
-make -f custom-build/docker-run.mk './scripts/feeds install -a'
-```
+## 分步编译
 
-## 生成自定义配置
+需要手动修改配置时使用以下流程。`build` 和 `configure` 生成新配置前会清理源码根目录的 `.config*` 文件，配置校验失败时恢复原文件。`compile` 保留手动修改，允许只选目标清单中的部分设备，例如只编译 SMART AM40。`collect` 仍要求清单中所有设备的产物齐全。
 
-```
-rm .config*
-cd custom-build && sh x86-64-efi-qemu-cfg.sh && mv x86-64-efi-qemu-cfg ../.config && cd ..
-make -f custom-build/docker-run.mk 'make defconfig'
-# 如果需要调整配置
+```sh
+make -f custom-build/docker-run.mk feeds
+make -f custom-build/docker-run.mk configure TARGET=x86/64
 make -f custom-build/docker-run.mk 'make menuconfig'
+make -f custom-build/docker-run.mk compile TARGET=x86/64
+make -f custom-build/docker-run.mk collect TARGET=x86/64
 ```
 
-其他目标同理
+## 自定义配置
 
-## 编译
+[packages.toml](custom-build/packages.toml) 定义公共分组，[targets.toml](custom-build/targets.toml) 指定设备、分组、目标独立配置和发布文件。`enable`、`module`、`disable` 中填写包名，分别对应 `y`、`m` 和取消。分组和目标的 `config` 表都可填写省略 `CONFIG_` 的普通选项，支持布尔值、整数、字符串和 `{ tristate = "m" }`。
 
+覆盖顺序为官方配置、按顺序引用的分组、目标配置、临时追加的分组、命令行显式选项。临时调整可用下列命令替代分步流程的 `configure`，随后执行 `compile`。
+
+```sh
+make -f custom-build/docker-run.mk 'python3 custom-build/configure.py x86/64 --enable uqmi --module kmod-usb-serial-option --disable curl --set TARGET_ROOTFS_PARTSIZE=1024'
 ```
-make -f custom-build/docker-run.mk 'make download V=s -j$(nproc)'
-make -f custom-build/docker-run.mk 'make V=s -j$(nproc)'
+
+`--set` 的值采用 TOML 语法。整数和布尔值可直接写，字符串需保留双引号。设置发行版名称时还需要开启 `IMAGEOPT` 和 `VERSIONOPT`。以下命令在宿主机上运行，需要 Python 3.11 或更新版本。
+
+```sh
+python3 custom-build/configure.py x86/64 --set IMAGEOPT=true --set VERSIONOPT=true --set 'VERSION_DIST="MyWrt"'
 ```
+
+例如，`groups = ["base", "drivers", "audio"]` 选用基础系统、网络与存储驱动和音频支持。可用 `--group lxc` 临时增加 LXC 包和配套配置，用 `--baseline <文件路径>` 复用已下载的官方配置。
+
+## 产物与发布
+
+收集结果位于 `output/<target>/<subtarget>/`。其中 `release/` 只包含指定附件，`build-info/` 保存配置、feeds 修订及校验记录，`logs/build.log` 保存总日志，`logs/packages/` 保存分包日志。原始产物仍在 `bin/` 和 `staging_dir/`。发布清单中的 `images` 相对于对应的 `bin/targets/<target>/<subtarget>/`，`files` 相对于源码根目录，每条规则必须匹配一个文件。
+
+在 Actions 中手动运行 **Build and publish firmware**，四个目标依次构建。校验全部通过后发布预发布版本。新增平台时同步调整 [workflow](.github/workflows/firmware-release.yml) 的调度顺序。
+
+本地在同一提交上依次构建四个目标后，可运行 `python3 custom-build/release.py verify` 进行离线校验。需要发布时使用已登录的 GitHub CLI，执行 `python3 custom-build/release.py publish`。收集产物时发现的未提交改动会记录在 `build.json` 中，校验和发布时会发出警告，发布仍可继续。
 
 # 源码对比
 

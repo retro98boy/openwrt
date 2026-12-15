@@ -34,37 +34,38 @@ jobs:
           restore-keys: |
             firmware-dl-${{ runner.os }}-${{ inputs.target }}-
 
-      - name: Build the custom-build Docker environment
-        run: docker build -t openwrt-firmware-ci custom-build
+      - name: Prepare workspace
+        id: workspace
+        run: |
+          echo "name=${BUILD_TARGET//\//-}" >> "$GITHUB_OUTPUT"
+          sudo chown -R 1000:1000 "$GITHUB_WORKSPACE"
 
       - name: Build firmware in Docker
         run: |
-          set -euo pipefail
-          # Match the user used by custom-build/docker-run.mk.
-          sudo chown -R 1000:1000 "$GITHUB_WORKSPACE"
-          docker run --rm --init --user 1000:1000 \
-            --env BUILD_TARGET \
-            --volume "$GITHUB_WORKSPACE:/workspace" \
-            openwrt-firmware-ci bash custom-build/ci-build.sh
+          make -f custom-build/docker-run.mk image
+          make -f custom-build/docker-run.mk build TARGET="$BUILD_TARGET" FRESH=1
 
       - name: Upload firmware assets
         uses: actions/upload-artifact@v4
         with:
-          name: firmware-${{ inputs.target }}
-          path: ci-output/release/*
+          name: firmware-${{ steps.workspace.outputs.name }}
+          path: |
+            output/${{ inputs.target }}/release/
+            output/${{ inputs.target }}/build-info/build.json
+            output/${{ inputs.target }}/build-info/release-files.json
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
           overwrite: true
 
       - name: Upload build logs and configuration
-        if: always()
+        if: always() && steps.workspace.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: build-logs-${{ inputs.target }}
+          name: build-logs-${{ steps.workspace.outputs.name }}
           path: |
-            ci-output/logs/
-            ci-output/build-info/
+            output/${{ inputs.target }}/logs/
+            output/${{ inputs.target }}/build-info/
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 14

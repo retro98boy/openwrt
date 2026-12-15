@@ -1,0 +1,147 @@
+# 基础系统
+[base]
+enable = [
+    # LuCI 与证书
+    "luci",
+    "luci-compat",
+    "ca-certificates",
+
+    # 常用命令行工具
+    "openssh-sftp-server",
+    "ethtool-full",
+    "iperf3",
+    "tcpdump",
+    "htop",
+    "btop",
+    "usbutils",
+    "lscpu",
+    "lsblk",
+    "vim-fuller",
+    "diffutils",
+    "less",
+]
+disable = ["kmod-pf-ring"]
+
+[base.config]
+LUCI_LANG_zh_Hans = true
+IB = false
+
+# 网络与存储驱动
+[drivers]
+enable = [
+    # 网络驱动
+    "kmod-tun",
+    "kmod-usb-net-cdc-ncm",
+    "kmod-usb-net-rndis",
+    "kmod-usb-net-rtl8152",
+    "kmod-usb-net-asix-ax88179",
+
+    # USB 驱动与文件系统
+    "kmod-usb3",
+    "kmod-usb-storage-extras",
+    "kmod-usb-storage-uas",
+    "kmod-fs-ntfs3",
+    "block-mount",
+]
+
+# PCIe 网卡与输入设备
+[peripherals]
+enable = [
+    "kmod-igc",
+    "kmod-r8125",
+    "kmod-usb-hid",
+    "input-support",
+    "kmod-input-uinput",
+]
+
+# USB 音频、ALSA 与 AirPlay
+[audio]
+enable = [
+    "kmod-usb-audio",
+    "audio-support",
+    "alsa-utils",
+    "alsa-utils-seq",
+    "alsa-utils-tests",
+    "shairport-sync-mbedtls",
+]
+
+# 远程访问与组网
+[remote-access]
+enable = [
+    "luci-app-socat",
+    "luci-app-ddns-go",
+    "ddns-go",
+    "luci-app-easytier",
+    "easytier",
+]
+
+# 网络与系统管理
+[admin-tools]
+enable = [
+    # LuCI 应用与配套服务
+    "luci-app-upnp",
+    "luci-app-wol",
+    "luci-app-watchcat",
+    "luci-app-msd_lite",
+    "msd_lite",
+
+    # 命令行工具
+    "nmap-full",
+    "curl",
+    "procps-ng",
+    "procps-ng-watch",
+    "lm-sensors",
+    "pciutils",
+    "cfdisk",
+    "parted",
+    "blkid",
+    "xz-utils",
+    "tar",
+    "bsdtar",
+    "tmux",
+    "patch",
+]
+
+# LXC 容器
+[lxc]
+enable = [
+    "lxc",
+    "lxc-attach",
+    "lxc-auto",
+    "lxc-autostart",
+    "lxc-cgroup",
+    "lxc-checkconfig",
+    "lxc-common",
+    "lxc-config",
+    "lxc-configs",
+    "lxc-console",
+    "lxc-copy",
+    "lxc-create",
+    "lxc-destroy",
+    "lxc-device",
+    "lxc-execute",
+    "lxc-freeze",
+    "lxc-hooks",
+    "lxc-info",
+    "lxc-init",
+    "lxc-ls",
+    "lxc-monitor",
+    "lxc-monitord",
+    "lxc-snapshot",
+    "lxc-start",
+    "lxc-stop",
+    "lxc-templates",
+    "lxc-top",
+    "lxc-unfreeze",
+    "lxc-unprivileged",
+    "lxc-unshare",
+    "lxc-user-nic",
+    "lxc-usernsexec",
+    "lxc-wait",
+]
+
+[lxc.config]
+LXC_KERNEL_OPTIONS = true
+LXC_BUSYBOX_OPTIONS = true
+LXC_SECCOMP = true
+LXC_NETWORKING = true
