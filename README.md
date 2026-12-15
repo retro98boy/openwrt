@@ -2,15 +2,15 @@
 
 树外设备移植，自用配置编译镜像
 
-- Nokia XG-040G-MD
+## 支持的设备
 
-- CMCC RAX3000M
-
-- SMART AM40
-
-- NORCO EMB-3531
-
-- X86_64 EFI QEMU
+| 设备 | SoC | 启动类型 | 持有状态 | 移除支持的 commit | 移除支持的前一个 commit |
+| --- | --- | --- | --- | --- | --- |
+| Nokia XG-040G-MD | Airoha AN7581 | U-Boot | 持有 | x | x |
+| CMCC RAX3000M | MediaTek MT7981B | U-Boot | 持有 | x | x |
+| SMART AM40 | Rockchip RK3399 | U-Boot | 持有 | x | x |
+| NORCO EMB-3531 | Rockchip RK3399 | U-Boot | 持有 | x | x |
+| x86_64 QEMU | x | EFI | 持有 | x | x |
 
 # 快速编译
 
