@@ -333,18 +333,6 @@ endef
 $(eval $(call KernelPackage,sound-soc-wm8960))
 
 
-define KernelPackage/sound-soc-simple-amplifier
-  TITLE:=Simple Audio Amplifier
-  KCONFIG:=CONFIG_SND_SOC_SIMPLE_AMPLIFIER
-  FILES:=$(LINUX_DIR)/sound/soc/codecs/snd-soc-simple-amplifier.ko
-  AUTOLOAD:=$(call AutoProbe,snd-soc-simple-amplifier)
-  DEPENDS:=+kmod-sound-soc-core
-  $(call AddDepends/sound)
-endef
-
-$(eval $(call KernelPackage,sound-soc-simple-amplifier))
-
-
 define KernelPackage/sound-soc-spdif
   TITLE:=SoC S/PDIF codec support
   KCONFIG:=CONFIG_SND_SOC_SPDIF
@@ -809,3 +797,29 @@ define KernelPackage/sound-soc-es8316
 endef
 
 $(eval $(call KernelPackage,sound-soc-es8316))
+
+
+define KernelPackage/sound-soc-es8328
+  TITLE:=Everest Semi ES8328/ES8388 I2C codec support
+  KCONFIG:=CONFIG_SND_SOC_ES8328_I2C
+  FILES:= \
+	$(LINUX_DIR)/sound/soc/codecs/snd-soc-es8328.ko \
+	$(LINUX_DIR)/sound/soc/codecs/snd-soc-es8328-i2c.ko
+  DEPENDS:=+kmod-sound-soc-core +kmod-regmap-i2c
+  AUTOLOAD:=$(call AutoProbe,snd-soc-es8328-i2c)
+  $(call AddDepends/sound)
+endef
+
+$(eval $(call KernelPackage,sound-soc-es8328))
+
+
+define KernelPackage/sound-soc-simple-amplifier
+  TITLE:=ASoC simple amplifier support
+  KCONFIG:=CONFIG_SND_SOC_SIMPLE_AMPLIFIER
+  FILES:=$(LINUX_DIR)/sound/soc/codecs/snd-soc-simple-amplifier.ko
+  DEPENDS:=+kmod-sound-soc-core
+  AUTOLOAD:=$(call AutoProbe,snd-soc-simple-amplifier)
+  $(call AddDepends/sound)
+endef
+
+$(eval $(call KernelPackage,sound-soc-simple-amplifier))
