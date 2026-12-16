@@ -44,6 +44,15 @@ enable = [
     "block-mount",
 ]
 
+# 4G/5G 移动网络
+[cellular]
+enable = [
+    "luci-proto-qmi",
+    "luci-proto-mbim",
+    "kmod-usb-serial-option",
+    "picocom",
+]
+
 # PCIe 网卡与输入设备
 [peripherals]
 enable = [

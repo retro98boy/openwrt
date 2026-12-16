@@ -1,6 +1,6 @@
 [mediatek.filogic]
 devices = ["cmcc_rax3000m"]
-groups = ["base", "drivers", "audio", "remote-access"]
+groups = ["base", "drivers", "cellular", "audio", "remote-access"]
 enable = ["kmod-mtd-rw"]
 
 [mediatek.filogic.release]
@@ -15,7 +15,7 @@ images = [
 
 [airoha.an7581]
 devices = ["nokia_xg-040g-md-ubi"]
-groups = ["base", "drivers", "audio", "remote-access"]
+groups = ["base", "drivers", "cellular", "audio", "remote-access"]
 enable = ["kmod-mtd-rw"]
 
 [airoha.an7581.release]
@@ -28,7 +28,7 @@ images = [
 
 [x86.64]
 devices = ["generic"]
-groups = ["base", "drivers", "audio", "remote-access", "peripherals", "admin-tools"]
+groups = ["base", "drivers", "cellular", "audio", "remote-access", "peripherals", "admin-tools"]
 keep_official_profiles = true
 enable = ["qemu-ga"]
 
@@ -43,7 +43,7 @@ images = [
 
 [rockchip.armv8]
 devices = ["smart_am40", "norco_emb-3531"]
-groups = ["base", "drivers", "audio", "remote-access", "peripherals", "admin-tools", "lxc"]
+groups = ["base", "drivers", "cellular", "audio", "remote-access", "peripherals", "admin-tools", "lxc"]
 
 [rockchip.armv8.config]
 TARGET_KERNEL_PARTSIZE = 32
